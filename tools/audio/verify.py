@@ -8,10 +8,11 @@ Pitch: every note heard in a cue's music stem (tools/audio/out/<cue>.music.wav: 
 through the same chain, without any unpitched effect) must be one that cue declared
 (tools/audio/out/cues.json), in tune with the recording, and the note the cue stands on must be
 among them.
+Mood: the set is low and mean on purpose, so only the cues build.py marks light (the galley's
+arrival and the two treats) may play the major third above home.
 Brightness: where 95% of the energy lies below (roll-off), and how much lies above 4 kHz. These
-are acoustic instruments, a fiddle and steel strings, so they carry more top than a bass and a
-bleep would; they are still kept warm, and the limits sit a little above what they measure, so
-the top end can't creep up unnoticed.
+are acoustic instruments played with some dirt, so they carry more top than a bass and a bleep
+would; the limits sit a little above what they measure, so the top end can't creep up unnoticed.
 """
 import json
 import os
@@ -37,19 +38,21 @@ with open(os.path.join(HERE, "out", "cues.json")) as f:
 
 # name: (max seconds, max peak dBFS, max roll-off Hz, max share of energy above 4 kHz in dB)
 LIMITS = {
-    "startup": (4.8, -3.0, 1400, -44),
-    "start": (0.9, -6.0, 1250, -46),
-    "stop": (1.1, -6.0, 1100, -52),
-    "done": (2.2, -3.0, 1400, -43),
-    "blocked": (2.0, -3.0, 450, -45),
-    "tab": (0.25, -14.0, 500, -43),
-    "space": (0.30, -13.0, 480, -46),
-    "panel": (0.25, -14.0, 380, -55),
+    "startup": (4.8, -3.0, 1100, -50),
+    "start": (0.9, -6.0, 950, -50),
+    "start-treat": (0.9, -6.0, 1250, -45),
+    "stop": (1.1, -6.0, 800, -50),
+    "stop-treat": (1.1, -6.0, 1400, -49),
+    "done": (2.2, -3.0, 1250, -46),
+    "blocked": (2.0, -3.0, 700, -47),
+    "tab": (0.25, -14.0, 780, -40),
+    "space": (0.30, -13.0, 720, -42),
+    "panel": (0.25, -14.0, 590, -49),
     "arrive-cargo": (1.0, -8.0, 650, -54),
-    "arrive-bridge": (1.0, -8.0, 1250, -34),
-    "arrive-engine": (1.0, -8.0, 1550, -38),
+    "arrive-bridge": (1.0, -8.0, 1150, -40),
+    "arrive-engine": (1.0, -8.0, 1650, -34),
     "arrive-galley": (1.0, -8.0, 1550, -42),
-    "arrive-shuttle": (1.0, -8.0, 1850, -34),
+    "arrive-shuttle": (1.0, -8.0, 1850, -36),
 }
 
 
@@ -135,6 +138,9 @@ def main():
                 problems.append(f"{NAMES[pc]} is not a note this cue plays")
             elif abs(off) > tol:
                 problems.append(f"{NAMES[pc]} is {off * 100:+.0f} cents off")
+        third = (KEY["tonic_pc"] + 4) % 12
+        if third in declared and not CUES[name].get("light"):
+            problems.append(f"plays the major third ({NAMES[third]}), which only the light cues may")
         if root not in pcs:
             problems.append(f"its root {NAMES[root]} is not heard")
         if dur > max_s:

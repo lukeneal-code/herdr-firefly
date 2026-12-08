@@ -1,43 +1,51 @@
 {
  "arrive-cargo": {
   "notes": [
-   31,
+   34,
    36,
-   48,
-   55,
-   60
+   43,
+   48
   ],
-  "root_pc": 0
+  "root_pc": 0,
+  "light": false
  },
  "arrive-bridge": {
   "notes": [
    55,
-   60
+   60,
+   63
   ],
-  "root_pc": 0
+  "root_pc": 0,
+  "light": false
  },
  "arrive-engine": {
   "notes": [
-   48,
-   60
+   36,
+   48
   ],
-  "root_pc": 0
+  "root_pc": 0,
+  "light": false
  },
  "arrive-galley": {
   "notes": [
    55,
    60,
-   64
+   64,
+   79
   ],
-  "root_pc": 0
+  "root_pc": 0,
+  "light": true
  },
  "arrive-shuttle": {
   "notes": [
-   48,
+   36,
+   43,
    55,
-   60
+   60,
+   63
   ],
-  "root_pc": 0
+  "root_pc": 0,
+  "light": false
  },
  "startup": {
   "notes": [
@@ -45,74 +53,91 @@
    43,
    46,
    48,
-   53,
+   51,
    55,
-   58,
-   60,
-   62,
-   64,
-   65,
-   67
+   60
   ],
-  "root_pc": 0
+  "root_pc": 0,
+  "light": false
  },
  "start": {
   "notes": [
-   48,
-   55
+   36,
+   48
   ],
-  "root_pc": 0
+  "root_pc": 0,
+  "light": false
+ },
+ "start-treat": {
+  "notes": [
+   48,
+   55,
+   79,
+   84
+  ],
+  "root_pc": 0,
+  "light": true
  },
  "stop": {
   "notes": [
    36,
    48,
-   55
+   51
   ],
-  "root_pc": 0
+  "root_pc": 0,
+  "light": false
+ },
+ "stop-treat": {
+  "notes": [
+   36,
+   48,
+   55,
+   64,
+   72
+  ],
+  "root_pc": 0,
+  "light": true
  },
  "done": {
   "notes": [
-   34,
    36,
+   43,
    46,
    48,
-   53,
-   55,
-   57,
-   58,
    60,
-   62,
-   64
+   79
   ],
-  "root_pc": 0
+  "root_pc": 0,
+  "light": false
  },
  "blocked": {
   "notes": [
-   31,
-   43,
-   50,
-   63
+   36,
+   66
   ],
-  "root_pc": 7
+  "root_pc": 0,
+  "light": false
  },
  "tab": {
   "notes": [
    48
   ],
-  "root_pc": 0
+  "root_pc": 0,
+  "light": false
  },
  "space": {
   "notes": [
-   43,
+   46,
    48
   ],
-  "root_pc": 0
+  "root_pc": 0,
+  "light": false
  },
  "panel": {
   "notes": [
    43
   ],
-  "root_pc": 7
+  "root_pc": 7,
+  "light": false
  }
 }

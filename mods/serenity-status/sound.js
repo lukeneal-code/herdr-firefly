@@ -22,6 +22,10 @@ const STARTUP_GAP = 20000;    // a hot reload or a quick layout flip doesn't rep
 const CLICK_GAP = 90;         // ms between interface ticks
 const STARTUP_LENGTH = 5000;  // the opening sting is still sounding: no arrival over it
 const STING_GAP = 1500;       // flicking through spaces plays one arrival, then plain ticks
+// The set is mean on purpose. Now and then one of these two plays its light version instead: about
+// one time in TREAT_ODDS, and never twice running.
+const TREATS = { start: "start-treat", stop: "stop-treat" };
+const TREAT_ODDS = 6;
 
 function find(node, id) {
   if (node?.id === id) return node;
@@ -63,10 +67,15 @@ export class Director {
     this.lastSting = 0;
     this.before = null;       // the alert sounds settings.json had before this layout took them
     this.live = false;
+    this.treated = false;     // the last start or stop was a treat
   }
 
   play(name) {
     if (!this.live || settings()?.sounds?.enabled === false) return;
+    if (TREATS[name]) {
+      this.treated = !this.treated && Math.random() * TREAT_ODDS < 1;
+      if (this.treated) name = TREATS[name];
+    }
     try {
       playSound(`${DIR}/${name}.mp3`);
     } catch {

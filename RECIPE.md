@@ -1,6 +1,6 @@
 # Firefly
 
-A layout for Herdr set aboard Serenity. Every space is one of five rooms on the ship, each a gentle tint of the same warm, low-glare palette, and every tab is one of her crew of nine, drawn as an animated pixel-art sprite that speaks in character. The Black shows faintly behind the terminals, and the sounds are a fiddle, steel strings and an upright bass in the key of the show's theme.
+A layout for Herdr set aboard Serenity. Every space is one of five rooms on the ship, each a gentle tint of the same warm, low-glare palette, and every tab is one of her crew of nine, drawn as an animated pixel-art sprite that speaks in character. The Black shows faintly behind the terminals, and the sounds are a fiddle, steel strings and an upright bass in the key of the show's theme, played low and mean, with a light moment now and then.
 
 ![Firefly](preview.png)
 
@@ -10,11 +10,11 @@ The five rooms:
 
 | Room | Colours | Space picture | Whose room (its first tab) | Arrival sound |
 |---|---|---|---|---|
-| Cargo Bay | brown coat and leather tan | ribs, a catwalk, the airlock door, crates | Mal | the bass walks fifth to home, the guitar lands on it |
-| The Bridge | blue-grey steel, an amber frame | the Black through the windows, the console, a dinosaur on watch | Wash | the fiddle alone, open G up to C |
-| Engine Room | rust and copper | the great wheel turning, a string of lights | Kaylee | a slide drawn up from the fifth to home |
-| The Galley | ochre wood and faded green | the long table under its lamp, the painted vine | Shepherd Book | the guitar, fingerpicked: fifth, home, third |
-| Inara's Shuttle | burgundy and silk rose, a gilt frame | drapes, a lantern, the couch, a round port | Inara | a zheng, fifth then home, over a breath of strings |
+| Cargo Bay | brown coat and leather tan | ribs, a catwalk, the airlock door, crates | Mal | the bass walks the flat seventh up to home, a boot heel lands, the guitar strikes home bare |
+| The Bridge | blue-grey steel, an amber frame | the Black through the windows, the console, a dinosaur on watch | Wash | the fiddle alone, scraped: E flat falling to C over the open G |
+| Engine Room | rust and copper | the great wheel turning, a string of lights | Kaylee | a dead chug on low C, the slide growling up from the flat seventh to home |
+| The Galley | ochre wood and faded green | the long table under its lamp, the painted vine | Shepherd Book | the light one: the guitar fingerpicked clean, fifth, home, major third, and a harmonic |
+| Inara's Shuttle | burgundy and silk rose, a gilt frame | drapes, a lantern, the couch, a round port | Inara | a zheng, the fifth, up to E flat and down to home, over a bare fifth held low |
 
 **How a space gets its room:**
 
@@ -59,13 +59,14 @@ Those are the first of six lines each has for every status (`CAST` in `lib.js` h
 
   | Cue | When | What |
   |---|---|---|
-  | `startup` | the layout opens | the guitar picks out home over a held fifth, the fiddle walks up, leans on the flat seventh and comes home |
-  | `start` | an agent starts work | two picked notes, home and up to the fifth |
-  | `stop` | an agent stops while you watch | the fifth, then bass and guitar on home |
-  | `done` | an agent finished while you were away (Herdr's alert) | B flat to C strummed, the fiddle climbs A, B flat, C |
-  | `blocked` | an agent needs you (Herdr's alert) | the bass on the dominant twice, the fiddle leaning on the flat sixth, unresolved |
-  | `tab`, `space`, `panel` | moving about | muted strings: home; fifth then home; the fifth |
-  | `arrive-<room>` | moving to a space that is another room | fifth to home on that room's instrument |
+  | `startup` | the layout opens | a boot on the deck, the bass growling under the bow; the guitar walks C, G, B flat, C and leans on E flat; the slide falls E flat to C; the heel again, home struck bare, the fiddle scraping over it |
+  | `start` | an agent starts work | a pistol's hammer thumbed back, then one low C bent up from B flat |
+  | `stop` | an agent stops while you watch | E flat pulled off to C, the bass and a boot heel under it |
+  | `start-treat`, `stop-treat` | about one `start` or `stop` in six, never twice running | the light versions: picked notes and a whistle up to home; home with its major third and a harmonic |
+  | `done` | an agent finished while you were away (Herdr's alert) | the guitar walks G, B flat, C, home is struck bare on a boot heel, the slide answers falling E flat to C, and one high harmonic at the end is the coin |
+  | `blocked` | an agent needs you (Herdr's alert) | the bass growls on home twice under the bow, the fiddle shakes on the flat fifth against it, unresolved |
+  | `tab`, `space`, `panel` | moving about | dead strings, picked hard: home; flat seventh then home; the fifth |
+  | `arrive-<room>` | moving to a space that is another room | a short figure that comes home on that room's instrument |
 
   No arrival sound plays on opening, within 5 s of the opening cue, or within 1.5 s of the last one. Settings > Alerts > Play sounds turns all of it off.
 
@@ -84,9 +85,9 @@ Those are the first of six lines each has for every status (`CAST` in `lib.js` h
   2. `tools/black/build.py` draws the five skies (1920x1200 JPEGs in `mods/serenity-status/black/`) in the themes' colours. `verify.py` judges them as they show at the layout's `terminal_opacity`: bright parts 1.04 to 1.12 to 1 against the background, text still reading on the brightest pixel, under 500 KB. `preview.py <out.png>` shows them with text over them (`--raw` as drawn).
   3. `tools/sprites/build.py` draws 127 frames (36x48 at 4x). `engine.py` is how a figure is drawn; `cast_crew.py` is who: head maps, costumes, props and each working loop. `verify.py` checks size, pixel grid, hard alpha and at most 16 colours a character. `close.py <out.png> <name or "crew">` renders a 6x close-up.
   4. `tools/art/build.py` draws the five room pictures, the nine portraits (and a 12x copy of each for banners) and the four icons. It needs the sprites first: a portrait is the sprite's own head and shoulders.
-  5. `tools/audio/key.py` measures the key of the show's main title from its 30 s store preview (nothing is kept) and writes `key.json`. `build.py` synthesises the thirteen cues on that home note; `verify.py` holds each to its declared notes and to limits on length, level and brightness.
+  5. `tools/audio/key.py` measures the key of the show's main title from its 30 s store preview (nothing is kept) and writes `key.json`. `build.py` synthesises the fifteen cues on that home note; `verify.py` holds each to its declared notes, to limits on length, level and brightness, and keeps the major third out of all but the light ones.
 - `install.sh` copies the layout, the themes and the `serenity-*` mods into the Herdr home (`$HERDR_APP_HOME`, else `~/.config/herdr-app`) and adds the layout's key. Then `herdr-app do layout.switch '{"name":"firefly"}'`.
-- The key: `key.py` reads the main title as B flat major's notes standing on C (the bass is on C and its fifth), 2.8 cents sharp, with both thirds of C in it. That is a folk tune on C with a flat seventh and a blue third, which is how it is usually written out. So home here is a C major chord, the cadence is B flat to C, and E flat is the note that leans.
+- The key: `key.py` reads the main title as B flat major's notes standing on C (the bass is on C and its fifth), 2.8 cents sharp, with both thirds of C in it. That is a folk tune on C with a flat seventh and a blue third, which is how it is usually written out. The cues take the minor side of it: home is a bare fifth on C with no third, E flat and B flat colour it, phrases fall to home or are bent up into it, and G flat is the note that leans. Three cues are light on purpose and take the major third: the galley's arrival and the two treats (`LIGHT` in `build.py`, `TREAT_ODDS` in `sound.js`).
 - All art and audio is original and made in code. Nothing is sampled or traced from the programme and no cue quotes its theme or its score. This is a fan-made layout, not affiliated with or endorsed by the makers of Firefly. Code is derived from Traveler by Frank Lin and Herdr's built-in mods (Apache License 2.0). The font is PxPlus IBM VGA 8x16 from the Ultimate Oldschool PC Font Pack (CC BY-SA 4.0, licence beside it).
 
 **Watch out:**
@@ -104,7 +105,8 @@ Those are the first of six lines each has for every status (`CAST` in `lib.js` h
 - Banners need `terminal-notifier` (`brew install terminal-notifier`) and its permission in System Settings > Notifications; without it they fall back to plain ones.
 - The subtitle is wrapped in code for the pixel font: 29 characters a line in the 268px sidebar. A character's working or idle line must fit two lines of 29. A blocked or done line must fit one: blocked shares the subtitle with the agent's reason, and both show on the toast's single line. `node tools/lines/verify.mjs` checks it.
 - A character's head map can't use the palette keys `e` and `m`: there they mean an eye and the mouth. The palette is single characters and nearly full.
-- The acoustic voices carry more top than a bass and a bleep would. Keep them warm: nothing pitched above A4, the mix rolled off above 3.5 kHz, and `verify.py`'s brightness limits only a little above what the cues measure.
+- The acoustic voices carry more top than a bass and a bleep would. Keep them low: nothing pitched above A4 but the harmonics and the whistle, the mix rolled off above 3.5 kHz, and `verify.py`'s brightness limits only a little above what the cues measure.
+- Dirt goes on one voice at a time (`grit` in `build.py`), never on the mix: distortion across a chord makes notes nobody played, and `verify.py` fails the cue. A slow bend or two short notes a tone apart can read as a wrong note too.
 
 **Done when:**
 
