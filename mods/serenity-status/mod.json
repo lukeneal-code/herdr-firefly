@@ -1,0 +1,6 @@
+{
+  "place": "none",
+  "palette": [
+    { "title": "The Black: off or on", "command": "serenity-status.backdrop", "group": "Firefly", "words": "firefly serenity background stars sky picture" }
+  ]
+}

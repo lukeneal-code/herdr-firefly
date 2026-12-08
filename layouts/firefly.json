@@ -1,0 +1,306 @@
+{
+  "id": "root",
+  "cloned_from": {
+    "name": "main",
+    "version": "0.1.11"
+  },
+  "type": "row",
+  "children": [
+    {
+      "id": "sidebar",
+      "type": "column",
+      "children": [
+        {
+          "id": "brand",
+          "type": "block",
+          "content": {
+            "mod": "serenity-chrome"
+          },
+          "size": {
+            "px": 46
+          },
+          "window_drag": true
+        },
+        {
+          "id": "sidebar-lists",
+          "type": "column",
+          "children": [
+            {
+              "id": "spaces",
+              "type": "block",
+              "content": {
+                "mod": "serenity-spaces"
+              },
+              "size": {
+                "weight": 4
+              },
+              "min": 90
+            },
+            {
+              "id": "agents",
+              "type": "block",
+              "content": {
+                "mod": "serenity-agents"
+              },
+              "size": {
+                "weight": 3
+              },
+              "min": 90
+            }
+          ]
+        },
+        {
+          "id": "sidebar-footer",
+          "type": "block",
+          "content": {
+            "mod": "serenity-chrome",
+            "props": {
+              "footer": true
+            }
+          },
+          "size": {
+            "px": 69
+          }
+        }
+      ],
+      "size": {
+        "px": 268
+      },
+      "min": 44,
+      "max": 480,
+      "resizable": false
+    },
+    {
+      "id": "work",
+      "type": "column",
+      "children": [
+        {
+          "id": "tabs",
+          "type": "block",
+          "content": {
+            "mod": "serenity-tabs"
+          },
+          "size": {
+            "px": 58
+          },
+          "window_drag": true
+        },
+        {
+          "id": "work-body",
+          "type": "row",
+          "children": [
+            {
+              "id": "main",
+              "type": "block",
+              "content": {
+                "tab": "active",
+                "pane": {
+                  "header": {
+                    "content": {
+                      "mod": "pane"
+                    },
+                    "reveal": "always",
+                    "height": 30,
+                    "position": "top"
+                  },
+                  "border": {
+                    "width": 1,
+                    "color": "border"
+                  },
+                  "focus": {
+                    "width": 1,
+                    "color": "accent"
+                  },
+                  "radius": 0,
+                  "gap": 8,
+                  "lone": true
+                }
+              }
+            },
+            {
+              "id": "panel",
+              "type": "column",
+              "children": [
+                {
+                  "id": "panel-body",
+                  "type": "stack",
+                  "children": [
+                    {
+                      "id": "files",
+                      "type": "block",
+                      "content": {
+                        "mod": "files"
+                      }
+                    },
+                    {
+                      "id": "changes",
+                      "type": "block",
+                      "content": {
+                        "mod": "changes"
+                      }
+                    },
+                    {
+                      "id": "inbox",
+                      "type": "block",
+                      "content": {
+                        "mod": "inbox"
+                      }
+                    }
+                  ],
+                  "active": "files"
+                }
+              ],
+              "size": {
+                "px": 368
+              },
+              "min": 280,
+              "max": 900,
+              "hidden": true
+            }
+          ],
+          "padding": 8,
+          "gap": 8
+        },
+        {
+          "id": "status",
+          "type": "block",
+          "content": {
+            "mod": "serenity-status"
+          },
+          "size": {
+            "px": 28
+          }
+        }
+      ],
+      "resizable": false
+    }
+  ],
+  "options": {
+    "backdrop": {
+      "kind": "choice",
+      "label": "Which room's sky",
+      "description": "The faint picture of the Black behind the terminals. It follows the shown space's room.",
+      "default": "cargo",
+      "choices": [
+        {
+          "value": "cargo",
+          "label": "Cargo Bay"
+        },
+        {
+          "value": "bridge",
+          "label": "The Bridge"
+        },
+        {
+          "value": "engine",
+          "label": "Engine Room"
+        },
+        {
+          "value": "galley",
+          "label": "The Galley"
+        },
+        {
+          "value": "shuttle",
+          "label": "Inara's Shuttle"
+        }
+      ],
+      "set": {
+        "cargo": {
+          "main": {
+            "content": {
+              "pane": {
+                "background": {
+                  "image": "mods/serenity-status/black/cargo.jpg",
+                  "fit": "cover"
+                }
+              }
+            }
+          }
+        },
+        "bridge": {
+          "main": {
+            "content": {
+              "pane": {
+                "background": {
+                  "image": "mods/serenity-status/black/bridge.jpg",
+                  "fit": "cover"
+                }
+              }
+            }
+          }
+        },
+        "engine": {
+          "main": {
+            "content": {
+              "pane": {
+                "background": {
+                  "image": "mods/serenity-status/black/engine.jpg",
+                  "fit": "cover"
+                }
+              }
+            }
+          }
+        },
+        "galley": {
+          "main": {
+            "content": {
+              "pane": {
+                "background": {
+                  "image": "mods/serenity-status/black/galley.jpg",
+                  "fit": "cover"
+                }
+              }
+            }
+          }
+        },
+        "shuttle": {
+          "main": {
+            "content": {
+              "pane": {
+                "background": {
+                  "image": "mods/serenity-status/black/shuttle.jpg",
+                  "fit": "cover"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "backdrop_on": {
+      "kind": "switch",
+      "label": "The Black",
+      "description": "Show the Black faintly behind the terminals. The star button in the tab bar does the same.",
+      "default": true,
+      "set": {
+        "off": {
+          "main": {
+            "content": {
+              "pane": {
+                "background": "background"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "background": "canvas",
+  "terminal_padding": [
+    14,
+    12
+  ],
+  "divider": {
+    "width": 1,
+    "color": "border"
+  },
+  "titlebar": "none",
+  "traffic_lights": [
+    12,
+    16
+  ],
+  "theme": "firefly",
+  "preview": "layouts/firefly.png",
+  "terminal_opacity": 0.7,
+  "title": "Firefly",
+  "toast": "serenity-toast"
+}

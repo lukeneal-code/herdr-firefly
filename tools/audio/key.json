@@ -1,0 +1,15 @@
+{
+  "track": "Firefly Main Title",
+  "tonic": "C",
+  "tonic_pc": 0,
+  "mode": "dorian",
+  "scale": "Bb major's notes",
+  "thirds": {
+    "minor": 0.084,
+    "major": 0.067
+  },
+  "cents": 2.8,
+  "confidence": 0.12,
+  "runner_up": "F mixolydian",
+  "bass_top": "G"
+}

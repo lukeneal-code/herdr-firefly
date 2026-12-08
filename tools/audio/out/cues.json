@@ -1,0 +1,118 @@
+{
+ "arrive-cargo": {
+  "notes": [
+   31,
+   36,
+   48,
+   55,
+   60
+  ],
+  "root_pc": 0
+ },
+ "arrive-bridge": {
+  "notes": [
+   55,
+   60
+  ],
+  "root_pc": 0
+ },
+ "arrive-engine": {
+  "notes": [
+   48,
+   60
+  ],
+  "root_pc": 0
+ },
+ "arrive-galley": {
+  "notes": [
+   55,
+   60,
+   64
+  ],
+  "root_pc": 0
+ },
+ "arrive-shuttle": {
+  "notes": [
+   48,
+   55,
+   60
+  ],
+  "root_pc": 0
+ },
+ "startup": {
+  "notes": [
+   36,
+   43,
+   46,
+   48,
+   53,
+   55,
+   58,
+   60,
+   62,
+   64,
+   65,
+   67
+  ],
+  "root_pc": 0
+ },
+ "start": {
+  "notes": [
+   48,
+   55
+  ],
+  "root_pc": 0
+ },
+ "stop": {
+  "notes": [
+   36,
+   48,
+   55
+  ],
+  "root_pc": 0
+ },
+ "done": {
+  "notes": [
+   34,
+   36,
+   46,
+   48,
+   53,
+   55,
+   57,
+   58,
+   60,
+   62,
+   64
+  ],
+  "root_pc": 0
+ },
+ "blocked": {
+  "notes": [
+   31,
+   43,
+   50,
+   63
+  ],
+  "root_pc": 7
+ },
+ "tab": {
+  "notes": [
+   48
+  ],
+  "root_pc": 0
+ },
+ "space": {
+  "notes": [
+   43,
+   48
+  ],
+  "root_pc": 0
+ },
+ "panel": {
+  "notes": [
+   43
+  ],
+  "root_pc": 7
+ }
+}
