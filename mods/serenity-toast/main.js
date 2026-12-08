@@ -10,7 +10,7 @@
 import { View, div, image } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
 import { agents, appHome, checking, closeOverlay, exec, home, props, readTextFile, run, shared, spaces, theme, window } from "herdr";
-import { assignJobs, bannerPath, castLine, castName, portraitPath, shownRoom, skin, speechColor, taskTitle } from "./lib.js";
+import { assignJobs, bannerPath, castLine, castName, lineSeed, portraitPath, shownRoom, skin, speechColor, taskTitle } from "./lib.js";
 
 const JOBS_FILE = `${appHome()}/mods/serenity-agents/jobs.json`;
 const SPEECH_FONT = "PxPlus IBM VGA 8x16";
@@ -72,7 +72,7 @@ export default class SerenityToast extends View {
       tabName: tab?.name,
       tabNamed: tab?.named,
     });
-    return { agent, job, name, status, line: castLine(job, status), task: task ?? p.title ?? null };
+    return { agent, job, name, status, line: castLine(job, status, lineSeed(agent)), task: task ?? p.title ?? null };
   }
 
   // The macOS banner: only when Herdr isn't the app in front, and never during a check.

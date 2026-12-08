@@ -33,24 +33,26 @@ In every room `blocked` is a red and `done` a gold, so a status reads the same e
 
 **The crew.** The same nine in every room. A room's first tab is its host; the rest are handed out as tabs open, and faces repeat within a space only once all nine are in use. `mods/serenity-agents/jobs.json` pins a tab name to one of them (`mal | zoe | wash | inara | jayne | kaylee | simon | river | book`).
 
-| Character | Working loop | Working | Blocked | Done |
-|---|---|---|---|---|
-| Mal | draws his pistol, looks along it, thumbs the hammer | Still flyin'. | Need a word. Now. | Job's done. We got paid. |
-| Zoe | works the lever of her carbine | On it, sir. | Sir. Need you here. | Done. No one got shot. |
-| Wash | two plastic dinosaurs, and a betrayal | Flying. Leaf on the wind. | Uh, little help up here? | Landed. Nobody died! |
-| Inara | pours tea into a bowl | One moment. I'm working. | I need you. Do knock. | It's done. Graciously. |
-| Jayne | runs a cloth along a very large rifle | Workin'. Quit starin'. | Hey! Need you here. | Done. Where's my cut? |
-| Kaylee | leans on a spanner until the nut gives | She's hummin' along. | Cap'n? Need a hand here. | All done. Shiny! |
-| Simon | readies a syringe | Operating. Steady now. | I need you. Urgently. | Done. Patient's stable. |
-| River | turns slowly on bare feet | Shh. I'm listening to it. | You have to come. Now. | It's finished. I knew. |
-| Shepherd Book | reads, and turns a page | Tending to it, son. | A word, if I may. | It is done. Amen. |
+| Character | Working loop | Working | Blocked | Done | Idle |
+|---|---|---|---|---|---|
+| Mal | draws his pistol, looks along it, thumbs the hammer | Still flyin'. | Need a word. Now. | Job's done. We got paid. | Takin' in the Black. |
+| Zoe | works the lever of her carbine | On it, sir. | Sir. Need you here. | Done. No one got shot. | Standing by, sir. |
+| Wash | two plastic dinosaurs, and a betrayal | Flying. Leaf on the wind. | Uh, little help up here? | Landed. Nobody died! | Just me and the dinosaurs. |
+| Inara | pours tea into a bowl | One moment. I'm working. | I need you. Do knock. | It's done. Graciously. | Pouring tea. |
+| Jayne | runs a cloth along a very large rifle | Workin'. Quit starin'. | Hey! Need you here. | Done. Where's my cut? | Cleanin' Vera. |
+| Kaylee | leans on a spanner until the nut gives | She's hummin' along. | Cap'n? Need a hand here. | All done. Shiny! | Sittin' with the engine. |
+| Simon | readies a syringe | Operating. Steady now. | I need you. Urgently. | Done. Patient's stable. | Checking on River. |
+| River | turns slowly on bare feet | Shh. I'm listening to it. | You have to come. Now. | It's finished. I knew. | Bare feet. Cold floor. |
+| Shepherd Book | reads, and turns a page | Tending to it, son. | A word, if I may. | It is done. Amen. | Reading the good book. |
+
+Those are the first of six lines each has for every status (`CAST` in `lib.js` holds them all). One is picked each time an agent's status changes, from the agent's address and the moment of the change, so its card, its toast and its banner say the same thing and the line holds until the status next changes. The same line can come up twice running.
 
 **How it behaves:**
 
 - **Colours.** When the shown space's room changes, the status bar's mod picks that room's theme for the window (`app.theme`), the same thing as a pick from Herdr's theme menu. The sidebar, tab bar and status bar also carry the colours themselves (`skin()` in `lib.js`), so they change in the same frame.
 - **The Black.** Each pane of the shown tab has its room's sky behind its text, about a tenth as strong as it was drawn: stars, a drift of lit dust in the room's colours and a small ship with her tail alight. The star button in the tab bar switches it off and on, as do "The Black" in Settings > Look and "The Black: off or on" in the command palette.
 - **Sprites.** `working` runs the character's own loop. `blocked` is a four-frame talk loop. `done`, `idle` and no status share the resting pose, which blinks and fidgets.
-- **Subtitles.** Working: what the agent says it is doing, else the character's line. Blocked: the character's line and, when the agent says why, that on the second line. Otherwise the character's line; idle goes dim.
+- **Subtitles.** Working: what the agent says it is doing, else the character's line. Blocked: the character's line and, when the agent says why, that on the second line. Otherwise the character's line; an idle one is dim.
 - **Popups.** A notification about an agent shows as a toast in the voice of that agent's character, and as a macOS banner with their portrait.
 - **Clicks.** A card focuses its agent; the middle button closes it. A tab selects, drags to reorder, double-clicks to rename; the middle button closes it.
 - **Sounds,** only while this layout is shown, all in C:
@@ -100,13 +102,13 @@ In every room `blocked` is a red and `done` a gold, so a status reads the same e
 - `herdr-app check` runs `init` for real; the directors and the toast return early when `checking()`.
 - Never keep a `cx` for later: a timer's callback is handed its own.
 - Banners need `terminal-notifier` (`brew install terminal-notifier`) and its permission in System Settings > Notifications; without it they fall back to plain ones.
-- The subtitle is wrapped in code for the pixel font: 29 characters a line in the 268px sidebar. A character's line must fit two lines of 29.
+- The subtitle is wrapped in code for the pixel font: 29 characters a line in the 268px sidebar. A character's working or idle line must fit two lines of 29. A blocked or done line must fit one: blocked shares the subtitle with the agent's reason, and both show on the toast's single line. `node tools/lines/verify.mjs` checks it.
 - A character's head map can't use the palette keys `e` and `m`: there they mean an eye and the mouth. The palette is single characters and nearly full.
 - The acoustic voices carry more top than a bass and a bleep would. Keep them warm: nothing pitched above A4, the mix rolled off above 3.5 kHz, and `verify.py`'s brightness limits only a little above what the cues measure.
 
 **Done when:**
 
-- `/usr/bin/python3 tools/themes/build.py`, `tools/sprites/verify.py`, `tools/audio/verify.py` and `tools/black/verify.py` exit 0.
+- `/usr/bin/python3 tools/themes/build.py`, `tools/sprites/verify.py`, `tools/audio/verify.py` and `tools/black/verify.py` exit 0, and so does `node tools/lines/verify.mjs`.
 - `herdr-app check` passes for all six `serenity-*` mods, and `herdr-app status` shows no errors after `layout.switch {"name":"firefly"}`.
 - With five spaces open, each shows a different theme, header, picture and sky, and the first tab of each is its host. A sixth space repeats one of them. Pinning a space's name in `rooms.json` changes its room at once.
 - A notification about an agent shows as a toast with that agent's character.

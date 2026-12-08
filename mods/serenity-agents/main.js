@@ -5,7 +5,7 @@
 import { View, div, image, svg } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
 import { agents, appHome, panes, readTextFile, run, setAgentOrder, setShared, settings, shared, spaces, terminals, theme, watchFolder, window } from "herdr";
-import { appLabel, assignJobs, cachePath, castName, frameAt, jobIn, modelText, parseCache, portraitPath, remoteCachePath, shownRoom, skin, speechColor, speechLines, spriteFrames, taskTitle } from "./lib.js";
+import { appLabel, assignJobs, cachePath, castName, frameAt, jobIn, lineSeed, modelText, parseCache, portraitPath, remoteCachePath, shownRoom, skin, speechColor, speechLines, spriteFrames, taskTitle } from "./lib.js";
 
 const HOME = appHome();
 const SESSIONS_DIR = `${HOME}/data/traveler/sessions`;
@@ -229,7 +229,7 @@ export default class SerenityAgents extends View {
     // Where it is: the space, then the tab (its own name unless that is already the title).
     const tabText = tab?.named ? (tab.name === task ? null : tab.name) : `tab ${a.tab_name || a.tab_index}`;
     const where = [a.space_name, tabText].filter(Boolean).join(" · ");
-    const lines = speechLines(a.status, live.said.get(a.address), live.cols, job);
+    const lines = speechLines(a.status, live.said.get(a.address), live.cols, job, lineSeed(a));
     return v_flex()
       .id(`serenity-${a.address}`)
       .w_full()

@@ -83,26 +83,101 @@ export function roomColor(room, key, fallback) {
 }
 
 // Each character speaks in their own colour, as in the adventure games, and in their own words:
-// `lines` is what they say for each status. Kept plain enough to read as a status at a glance.
+// `lines` is what they might say for each status, one of which is picked each time an agent's
+// status changes (castLine). Kept plain enough to read as a status at a glance.
+// The limits (tools/lines/verify.mjs): blocked and done fit one line of 29, working and idle two.
+// Keep `id: { name, speech` on one line: tools/themes/build.py reads the speech colours from it.
 const CAST = {
-  mal: { name: "Mal", speech: "#c9a06e",
-    lines: { working: "Still flyin'.", blocked: "Need a word. Now.", done: "Job's done. We got paid." } },
-  zoe: { name: "Zoe", speech: "#a8aa7a",
-    lines: { working: "On it, sir.", blocked: "Sir. Need you here.", done: "Done. No one got shot." } },
-  wash: { name: "Wash", speech: "#7fb0b5",
-    lines: { working: "Flying. Leaf on the wind.", blocked: "Uh, little help up here?", done: "Landed. Nobody died!" } },
-  inara: { name: "Inara", speech: "#d58a94",
-    lines: { working: "One moment. I'm working.", blocked: "I need you. Do knock.", done: "It's done. Graciously." } },
-  jayne: { name: "Jayne", speech: "#d6905c",
-    lines: { working: "Workin'. Quit starin'.", blocked: "Hey! Need you here.", done: "Done. Where's my cut?" } },
-  kaylee: { name: "Kaylee", speech: "#93b384",
-    lines: { working: "She's hummin' along.", blocked: "Cap'n? Need a hand here.", done: "All done. Shiny!" } },
-  simon: { name: "Simon", speech: "#8ca7ca",
-    lines: { working: "Operating. Steady now.", blocked: "I need you. Urgently.", done: "Done. Patient's stable." } },
-  river: { name: "River", speech: "#b29bd0",
-    lines: { working: "Shh. I'm listening to it.", blocked: "You have to come. Now.", done: "It's finished. I knew." } },
-  book: { name: "Shepherd Book", speech: "#a8a9ad",
-    lines: { working: "Tending to it, son.", blocked: "A word, if I may.", done: "It is done. Amen." } },
+  mal: { name: "Mal", speech: "#c9a06e", lines: {
+    working: ["Still flyin'.", "Keepin' her in the sky.", "Got a job. Doin' the job.", "Aimin' to misbehave.",
+      "Might have us a plan.", "Just a little thrillin' heroics."],
+    blocked: ["Need a word. Now.", "We got a wrinkle.", "This ain't goin' smooth.", "Your call. Make it quick.",
+      "Well. Here's a complication.", "Little help, if you please."],
+    done: ["Job's done. We got paid.", "Done. We're still flyin'.", "That went smooth. For once.",
+      "Took the job, did the job.", "Done the impossible. Mighty.", "It's done. That's enough."],
+    idle: ["Takin' in the Black.", "No job. Yet.", "Quiet. Don't trust it.", "Mighty fine day, so far.",
+      "I'm thinkin'. Don't rush me.", "Just a ship and some sky."],
+  } },
+  zoe: { name: "Zoe", speech: "#a8aa7a", lines: {
+    working: ["On it, sir.", "Handling it.", "Working. Quietly.", "Covering it, sir.", "Steady. Nearly there.",
+      "Doing the job, sir."],
+    blocked: ["Sir. Need you here.", "Sir? A problem.", "Need a decision, sir.", "Can't go on without you.",
+      "Sir. I think we're stuck.", "This one's yours, sir."],
+    done: ["Done. No one got shot.", "Done, sir.", "Handled.", "It's done. Clean, too.", "Job's finished, sir.",
+      "Done. Nothing exploded."],
+    idle: ["Standing by, sir.", "Watching the door.", "Quiet. I'll take it.", "Cleaning the carbine.",
+      "Waiting on orders.", "Still here, sir."],
+  } },
+  wash: { name: "Wash", speech: "#7fb0b5", lines: {
+    working: ["Flying. Leaf on the wind.", "I am a leaf on the wind.", "Steering. Mostly on purpose.",
+      "Doing some fancy flying.", "Hang on, this gets clever.", "Yes, yes, this is fine."],
+    blocked: ["Uh, little help up here?", "Oh god, oh god. Come look.", "This landing needs you.",
+      "Curse this sudden betrayal!", "Captain? Bit of a snag.", "I'd like you here now."],
+    done: ["Landed. Nobody died!", "Down, safe. I'm amazing.", "And that's how it's done.",
+      "Parked her. Gently, even.", "Done! Was there ever doubt?", "We live! Again!"],
+    idle: ["Just me and the dinosaurs.", "Rawr. Rawr, says the rex.", "Autopilot's got it. Probably.",
+      "Feet up. Stars out.", "Anyone want to hear a joke?", "Wearing the good shirt."],
+  } },
+  inara: { name: "Inara", speech: "#d58a94", lines: {
+    working: ["One moment. I'm working.", "Attending to it now.", "This wants a light touch.",
+      "Patience. It's an art.", "It's going beautifully.", "Let me see it done well."],
+    blocked: ["I need you. Do knock.", "A moment of your time?", "This needs your answer.",
+      "I'd rather not guess. Come.", "We should talk. Soon.", "Your word, if you would."],
+    done: ["It's done. Graciously.", "Finished, and done well.", "All settled. You're welcome.", "It's done. Tea?",
+      "There. Quite lovely.", "Concluded, with some grace."],
+    idle: ["Pouring tea.", "The shuttle is quiet.", "At rest. Do knock first.", "Lighting the incense.",
+      "Between engagements.", "Enjoying the stillness."],
+  } },
+  jayne: { name: "Jayne", speech: "#d6905c", lines: {
+    working: ["Workin'. Quit starin'.", "I'm on it. Back off.", "Doin' it. Ain't thinkin'.", "Me and Vera got this.",
+      "Gettin' it done. Loudly.", "Workin'. This better pay."],
+    blocked: ["Hey! Need you here.", "I ain't guessin'. Get here.", "Somethin's wrong. Fix it.",
+      "Hey. This ain't my job.", "You gonna help or what?", "Stuck. Don't laugh."],
+    done: ["Done. Where's my cut?", "Done. I'll be in my bunk.", "Finished. Pay up.", "Did it. Didn't even shoot.",
+      "Done. Let's be bad guys.", "That's done. I'm eatin'."],
+    idle: ["Cleanin' Vera.", "Wearin' the cunning hat.", "Bored. Somethin' to shoot?", "Liftin' weights. Go away.",
+      "Ain't doin' nothin'. So?", "Thinkin' 'bout my cut."],
+  } },
+  kaylee: { name: "Kaylee", speech: "#93b384", lines: {
+    working: ["She's hummin' along.", "Coaxin' her along, Cap'n.", "Just need a little time.",
+      "Fixin' her up real nice.", "She's talkin' to me. Listen.", "Elbow deep. Happy as can be."],
+    blocked: ["Cap'n? Need a hand here.", "Cap'n, she ain't happy.", "Oh! Come look at this.",
+      "I can't fix this alone.", "Somethin's catchin'. Help?", "Need a part. Or you."],
+    done: ["All done. Shiny!", "She's purrin' again!", "Fixed! Ain't she pretty?", "Good as new. Better, even.",
+      "Done! Everything's shiny.", "There. Told you she'd fly."],
+    idle: ["Sittin' with the engine.", "Strawberries! Just sayin'.", "Just listenin' to her turn.",
+      "Nothin' broke. Yet.", "Wishin' for a pretty dress.", "Swingin' in my hammock."],
+  } },
+  simon: { name: "Simon", speech: "#8ca7ca", lines: {
+    working: ["Operating. Steady now.", "Proceeding. Carefully.", "One moment. Precision.",
+      "I can do this. I trained.", "Working. Please don't hover.", "Hands steady. Nearly done."],
+    blocked: ["I need you. Urgently.", "I need a second opinion.", "This is beyond my remit.",
+      "Complications. Come here.", "I can't proceed alone.", "Captain. It's serious."],
+    done: ["Done. Patient's stable.", "Closed up. Clean work.", "It's done. Top three percent.",
+      "Finished. No casualties.", "Done. Properly, I'd add.", "Success. I'm as surprised."],
+    idle: ["Checking on River.", "Tidying the infirmary.", "Resting. In a waistcoat.",
+      "Reading. Don't tell Jayne.", "Nothing to treat. Good.", "Being proper. As usual."],
+  } },
+  river: { name: "River", speech: "#b29bd0", lines: {
+    working: ["Shh. I'm listening to it.", "It's all in pieces. Fixing.", "Counting. Don't interrupt.",
+      "I can see how it ends.", "The numbers are behaving.", "Two by two. Almost there."],
+    blocked: ["You have to come. Now.", "It won't tell me. Ask it.", "Too many voices. Help.",
+      "It's waiting for you.", "I can't see past this part.", "You already know. Come."],
+    done: ["It's finished. I knew.", "Solved it. With my brain.", "All the pieces fit now.",
+      "Done. It was always done.", "Done. No power could stop me.", "Quiet now. It's happy."],
+    idle: ["Bare feet. Cold floor.", "Listening to the Black.", "I can hear the stars turn.",
+      "Dancing. Nobody's looking.", "Also, I can kill you with my brain.", "The ship's asleep. I'm not."],
+  } },
+  book: { name: "Shepherd Book", speech: "#a8a9ad", lines: {
+    working: ["Tending to it, son.", "Patience. The work goes on.", "Walking the path. Steady.",
+      "Reading on. Nearly there.", "A little faith, a little time.", "Good work takes its time."],
+    blocked: ["A word, if I may.", "I'd welcome your counsel.", "A crossroads. Your choice.",
+      "Son, this needs your hand.", "I can't go on without you.", "A question for you, Captain."],
+    done: ["It is done. Amen.", "Finished. And honestly so.", "The work is done. Rest now.",
+      "Done. I'll say a blessing.", "It's done. Go in peace.", "All mended. Praise be."],
+    idle: ["Reading the good book.", "Minding the garden.", "At prayer. Do come in.", "Don't ask about the hair.",
+      "Just a Shepherd, resting.", "A quiet hour. I'll take it."],
+  } },
 };
 export function castName(job) {
   return typeof job === "string" && Object.hasOwn(CAST, job) ? CAST[job].name : null;
@@ -116,10 +191,23 @@ const LINES = { working: "Working on it.", blocked: "I need you.", done: "It's d
 // The agent's own words for what it is doing right now (its OSC 7501 report's `msg`) are capped here.
 const SAID_MAX = 120;
 
-// A character's own line for a status ("TASK COMPLETE."), else the plain one.
-export function castLine(job, status) {
+// Everything a character might say for a status ([] when they have nothing of their own).
+export function castLines(job, status) {
   const own = typeof job === "string" && Object.hasOwn(CAST, job) ? CAST[job].lines : null;
-  if (own && Object.hasOwn(own, status)) return own[status];
+  return own && Object.hasOwn(own, status) ? own[status] : [];
+}
+
+// What picks an agent's line: the same for as long as its status stands, so its card, its toast and
+// its banner agree and nothing flickers between frames; different the next time the status changes.
+export function lineSeed(agent) {
+  return `${agent?.address ?? ""}:${agent?.since ?? ""}`;
+}
+
+// A character's own line for a status, picked by `seed` (lineSeed; their first without one), else
+// the plain one. The status is part of the pick: done turning to idle keeps `since`.
+export function castLine(job, status, seed) {
+  const own = castLines(job, status);
+  if (own.length > 0) return own[seed ? pickFrom(`${seed}:${status}`) % own.length : 0];
   return Object.hasOwn(LINES, status) ? LINES[status] : String(status ?? "");
 }
 
@@ -127,8 +215,8 @@ export function castLine(job, status) {
 //  working: what the agent says it is doing, else the character's line;
 //  blocked: the character's line and, when the agent says why, that on the second line;
 //  anything else: the character's line.
-export function speechLines(status, msg, cols, job) {
-  const stock = castLine(job, status);
+export function speechLines(status, msg, cols, job, seed) {
+  const stock = castLine(job, status, seed);
   const said = shortPaths(cleanText(msg, SAID_MAX));
   if (status === "working" && said) return wrapLines(said, cols, 2);
   if (status === "blocked" && said) return [...wrapLines(stock, cols, 1), ...wrapLines(said, cols, 1)];
