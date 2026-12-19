@@ -11,8 +11,18 @@ The crew live in cast_crew.py, which adds its heads to HEADS, its figures to CAS
 to FRAMES. A figure that is not a person can set Spec.custom and draw itself.
 """
 import math
+import os
+import sys
+from functools import lru_cache
 
 from PIL import Image
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from dust import dust  # noqa: E402
+
+# Every colour is drawn dusty: PAL keeps the colours as designed, and ink() takes the saturation
+# off at the moment a pixel is written (tools/dust.py), so nothing on screen is neon.
+ink = lru_cache(maxsize=None)(lambda rgb: dust(rgb) + (255,))
 
 W, H, SCALE = 36, 48, 4
 GROUND = 45          # the row the soles rest on
@@ -134,7 +144,7 @@ class Fig:
             for x in range(W):
                 c = self.px[y][x]
                 if c != ".":
-                    im.putpixel((x, y), PAL[c] + (255,))
+                    im.putpixel((x, y), ink(PAL[c]))
         return im.resize((W * SCALE, H * SCALE), Image.NEAREST)
 
 

@@ -1,20 +1,15 @@
 import { View, div, svg } from "gpui-kit";
 import { h_flex } from "gpui-base";
-import { appHome, checking, nextCommand, readTextFile, setShared, spaces, agents, theme, run, watchFolder, window, keys, shared } from "herdr";
+import { appHome, checking, readTextFile, setShared, spaces, agents, theme, run, watchFolder, window, keys, shared } from "herdr";
 import { cleanPins, shownRoom, skin } from "./lib.js";
 import { Director } from "./sound.js";
-import { Wardrobe } from "./look.js";
 
-// The sentence line: what the pointer would do, as the adventure games spelled it out.
-// The other mods of this layout set this on hover; with nothing under the pointer it idles on the verb.
+// The status bar: where the shown space runs, how many agents there are and how many need you,
+// and the palette's key.
 //
-// This bar is the one block that is never hidden, so it also runs the layout's two directors (its
-// sounds, and the window's colours and backdrop following the shown space's room) and reads
-// rooms.json for everyone: the pins go into shared state, where every mod and each new toast
-// finds them. It also takes the layout's one command, `serenity-status.backdrop` (the tab bar's star
-// button and the palette send it): the Black off, or back on.
-const SENTENCE = "firefly.sentence";
-const SPEECH_FONT = "PxPlus IBM VGA 8x16";
+// This bar is the one block that is never hidden, so it also runs the layout's sounds (the
+// Director) and reads rooms.json for everyone: the pins go into shared state, where every mod and
+// each new toast finds them.
 const PINS = "firefly.pins";
 const PINS_DIR = `${appHome()}/mods/serenity-spaces`;
 const PINS_FILE = `${PINS_DIR}/rooms.json`;
@@ -68,29 +63,11 @@ function formatShortcut(keys, mac) {
 
 export default class SerenityStatus extends View {
   init(_props, cx) {
-    this.pinned = false;      // rooms.json has been read: until then nothing is themed or stung
+    this.pinned = false;      // rooms.json has been read: until then no arrival sound plays
     this.director = new Director();
-    this.wardrobe = new Wardrobe();
     this.director.open(cx);
-    this.wardrobe.open();
     this.loadPins(cx);
     if (!checking()) this.watchPins(cx);
-    if (!checking()) this.listen(cx);
-  }
-
-  listen(cx) {
-    cx.spawn(async (cx) => {
-      for (;;) {
-        let command;
-        try {
-          command = await nextCommand();
-        } catch {
-          break;
-        }
-        if (command === "backdrop") await this.wardrobe.toggle();
-        cx.notify();
-      }
-    });
   }
 
   loadPins(cx) {
@@ -125,7 +102,6 @@ export default class SerenityStatus extends View {
   }
 
   async close() {
-    this.wardrobe.close();
     await this.director.close();
   }
 
@@ -141,21 +117,16 @@ export default class SerenityStatus extends View {
     const room = shownRoom(spaces(), shared(PINS));
     const t = skin(theme(), room);
     this.director.tick(this.pinned ? room : null);
-    if (this.pinned) this.wardrobe.tick(room, cx);
     const space = spaces().find(s => s.active);
     const list = agents();
     const needs = list.filter(a => a.status === "blocked").length;
-    const said = shared(SENTENCE);
-    const sentence = typeof said === "string" && said !== "" ? said : null;
     const label = (icon, text) => h_flex().gap(6).items_center().child(svg(`mods/workspace-chrome/${icon}.svg`).size(13)).child(text);
     return h_flex().size_full().px(14).gap(16).items_center().bg(t.chrome).border_t(1).border_color(t.border).text_size(11.8).text_color(t.muted)
       .child(label(space?.machine ? "server" : "monitor", space?.machine ?? "This computer"))
       .when(Boolean(space?.branch), el => el.child(label("branch", space.branch)))
       .child(h_flex().gap(6).items_center().child(div().size(6).rounded(3).bg(t.dim)).child(`${list.length} ${list.length === 1 ? "agent" : "agents"}`)
         .when(needs > 0, el => el.child(div().text_color(t.blocked).child(`· ${needs} ${needs === 1 ? "needs" : "need"} you`))))
-      .child(h_flex().flex_1().min_w(0).justify_center()
-        .child(div().truncate().font_family(SPEECH_FONT).text_size(16).line_height("16px")
-          .text_color(sentence ? t.foreground : t.dim).child(sentence ?? "Set course for")))
+      .child(div().flex_1().min_w(0))
       .child(div().id("palette").text_color(t.dim).on_click(() => run("app.palette")).child(this.hint(t)));
   }
 }

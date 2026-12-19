@@ -1,4 +1,4 @@
-// Workspace spaces: each with its room's picture and name, worktrees under their checkout,
+// Workspace spaces: each with a small tile of its room's picture and the room's name, worktrees under their checkout,
 // grouped by machine when more than one is known. After a space's name, the repo
 // its first terminal is in now, only where unusual: branch, ahead/behind. Agent state lives in the agents list, not here. Click to
 // switch, right-click for its menu, drag to reorder.
@@ -8,14 +8,8 @@ import { v_flex, h_flex } from "gpui-base";
 import { spaces, machines, panes, run, openOverlay, exec, hc, theme, shared, setShared, watchFolder, window, layout, knownAgents } from "herdr";
 import { roomColor, roomName, roomOf, placePath, shownRoom, skin } from "./lib.js";
 
-const SENTENCE = "firefly.sentence";
-// The sentence line in the status bar: set on hover, cleared on leave only if it is still ours.
-function sentence(text) {
-  return (hovered) => {
-    if (hovered) setShared(SENTENCE, text);
-    else if (shared(SENTENCE) === text) setShared(SENTENCE, null);
-  };
-}
+// A room's picture is 36 pixels square: 36pt puts two screen pixels on each of them.
+const TILE = 36;
 
 function find(node, id) {
   if (node?.id === id) return node;
@@ -42,7 +36,7 @@ function keysOf(s, ps) {
   if (!dirs.size && s.folder) dirs.add(s.folder);
   return [...dirs].map((d) => JSON.stringify([s.machine ?? null, d]));
 }
-const rowHeight = ({ tree }) => (tree ? 28 : 76);
+const rowHeight = ({ tree }) => (tree ? 28 : 54);
 const where = (s, ps) => JSON.stringify([s.machine ?? null, place(s, ps)]);
 const base = (path) => path.replace(/\/+$/, "").split("/").pop();
 // Changes made outside Herdr (an editor's save, a commit in another app): looked
@@ -328,14 +322,14 @@ export default class Spaces extends View {
     };
   }
 
-  gitLines(sum, t) {
-    const line = (color, text) => div().truncate().text_size(11.5).text_color(color).child(text);
-    // Two lines at most: the room's name has the first line under the space's.
-    return [
-      sum.dirty > 0 && line(t.ansi3, `${sum.dirty} uncommitted file${sum.dirty === 1 ? "" : "s"}`),
-      sum.ahead > 0 && line(t.ansi2, `${sum.ahead} unpushed commit${sum.ahead === 1 ? "" : "s"}`),
-      sum.local > 0 && line(t.ansi1, `${sum.local} repo${sum.local === 1 ? "" : "s"} without a remote`),
-    ].filter(Boolean).slice(0, 2);
+  // What git has to say, on one dim line: "3 uncommitted · 1 unpushed · no remote".
+  gitLine(sum, t) {
+    const parts = [
+      sum.dirty > 0 && `${sum.dirty} uncommitted`,
+      sum.ahead > 0 && `${sum.ahead} unpushed`,
+      sum.local > 0 && (sum.local === 1 ? "no remote" : `${sum.local} without a remote`),
+    ].filter(Boolean);
+    return parts.length ? [div().truncate().text_size(11).text_color(t.dim).child(parts.join(" \u00b7 "))] : [];
   }
 
   row({ w, i, g, sum, tree }, t) {
@@ -348,9 +342,9 @@ export default class Spaces extends View {
       .h(rowHeight({ tree }))
       .flex_none()
       .justify_center()
-      .when(on, (el) => el.bg(`${t.surface}c8`).border(1).border_color(t.accent))
+      // Quiet: the shown space is a faint wash of the room's accent, nothing framed.
+      .when(on, (el) => el.bg(t.selected))
       .when(!on, (el) => el.hover((s) => s.bg(t.hover)))
-      .on_hover(sentence(`Set course for ${w.name}`))
       .when(this.pressed === i && this.over !== i, (el) => el.opacity(0.5))
       .when(this.pressed !== null && this.over === i && this.pressed !== i, (el) => el.child(
         div().absolute().left(0).right(0).h(2).bg(t.accent)
@@ -386,17 +380,17 @@ export default class Spaces extends View {
       .on_mouse_down("right", () => this.menu(w))
       .child(
         h_flex()
-          .gap(9)
+          .gap(10)
           .items_center()
           .when(Boolean(tree), el => el.pl(22).child(svg("mods/workspace-chrome/branch.svg").size(13).text_color(t.dim)))
-          .when(!tree, el => el.child(image(placePath(room)).size(72).flex_none()))
-          .child(v_flex().flex_1().min_w(0).gap(1)
+          .when(!tree, el => el.child(image(placePath(room)).size(TILE).flex_none()))
+          .child(v_flex().flex_1().min_w(0).gap(0)
             .child(h_flex().gap(9).items_center()
               .child(div().flex_shrink(0).max_w(150).truncate().text_color(t.foreground).child(w.name))
               .child(g ? this.gitTail(g, tree, w.name, t) : div().flex_1()))
             // Which room it is, in the room's own colour whichever space is shown.
-            .when(!tree, el => el.child(div().truncate().text_size(11.5).text_color(roomColor(room, "accent", t.accent)).child(roomName(room) ?? "")))
-            .when(!tree, el => el.children(this.gitLines(sum, t)))),
+            .when(!tree, el => el.child(div().truncate().text_size(11).text_color(roomColor(room, "accent", t.accent)).child(roomName(room) ?? "")))
+            .when(!tree, el => el.children(this.gitLine(sum, t)))),
       );
   }
 

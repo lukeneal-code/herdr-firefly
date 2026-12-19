@@ -32,7 +32,7 @@
                 "mod": "serenity-spaces"
               },
               "size": {
-                "weight": 4
+                "weight": 1
               },
               "min": 90
             },
@@ -43,7 +43,7 @@
                 "mod": "serenity-agents"
               },
               "size": {
-                "weight": 3
+                "weight": 1
               },
               "min": 90
             }
@@ -81,7 +81,7 @@
             "mod": "serenity-tabs"
           },
           "size": {
-            "px": 58
+            "px": 42
           },
           "window_drag": true
         },
@@ -109,7 +109,7 @@
                   },
                   "focus": {
                     "width": 1,
-                    "color": "accent"
+                    "color": "border"
                   },
                   "radius": 0,
                   "gap": 8,
@@ -175,115 +175,6 @@
       "resizable": false
     }
   ],
-  "options": {
-    "backdrop": {
-      "kind": "choice",
-      "label": "Which room's sky",
-      "description": "The faint picture of the Black behind the terminals. It follows the shown space's room.",
-      "default": "cargo",
-      "choices": [
-        {
-          "value": "cargo",
-          "label": "Cargo Bay"
-        },
-        {
-          "value": "bridge",
-          "label": "The Bridge"
-        },
-        {
-          "value": "engine",
-          "label": "Engine Room"
-        },
-        {
-          "value": "galley",
-          "label": "The Galley"
-        },
-        {
-          "value": "shuttle",
-          "label": "Inara's Shuttle"
-        }
-      ],
-      "set": {
-        "cargo": {
-          "main": {
-            "content": {
-              "pane": {
-                "background": {
-                  "image": "mods/serenity-status/black/cargo.jpg",
-                  "fit": "cover"
-                }
-              }
-            }
-          }
-        },
-        "bridge": {
-          "main": {
-            "content": {
-              "pane": {
-                "background": {
-                  "image": "mods/serenity-status/black/bridge.jpg",
-                  "fit": "cover"
-                }
-              }
-            }
-          }
-        },
-        "engine": {
-          "main": {
-            "content": {
-              "pane": {
-                "background": {
-                  "image": "mods/serenity-status/black/engine.jpg",
-                  "fit": "cover"
-                }
-              }
-            }
-          }
-        },
-        "galley": {
-          "main": {
-            "content": {
-              "pane": {
-                "background": {
-                  "image": "mods/serenity-status/black/galley.jpg",
-                  "fit": "cover"
-                }
-              }
-            }
-          }
-        },
-        "shuttle": {
-          "main": {
-            "content": {
-              "pane": {
-                "background": {
-                  "image": "mods/serenity-status/black/shuttle.jpg",
-                  "fit": "cover"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "backdrop_on": {
-      "kind": "switch",
-      "label": "The Black",
-      "description": "Show the Black faintly behind the terminals. The star button in the tab bar does the same.",
-      "default": true,
-      "set": {
-        "off": {
-          "main": {
-            "content": {
-              "pane": {
-                "background": "background"
-              }
-            }
-          }
-        }
-      }
-    }
-  },
   "background": "canvas",
   "terminal_padding": [
     14,
@@ -300,7 +191,6 @@
   ],
   "theme": "firefly",
   "preview": "layouts/firefly.png",
-  "terminal_opacity": 0.7,
   "title": "Firefly",
   "toast": "serenity-toast"
 }

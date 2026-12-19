@@ -60,6 +60,29 @@ mkdir -p "$DEST/layouts" "$DEST/themes" "$DEST/mods"
 cp "$SRC/layouts/firefly.json" "$DEST/layouts/firefly.json"
 [ -f "$SRC/layouts/firefly.png" ] && cp "$SRC/layouts/firefly.png" "$DEST/layouts/firefly.png"
 cp "$SRC"/themes/firefly*.json "$DEST/themes/"
+# Earlier versions had a theme per room and a sky behind the terminals. The rooms now share one
+# theme, and the sky is gone: take away the old room themes and the sky's two choices.
+rm -f "$DEST/themes/firefly-bridge.json" "$DEST/themes/firefly-engine.json" \
+      "$DEST/themes/firefly-galley.json" "$DEST/themes/firefly-shuttle.json"
+/usr/bin/python3 - "$DEST/settings.json" <<'PY'
+import json, os, sys
+path = sys.argv[1]
+try:
+    with open(path) as f:
+        person = json.load(f)
+except (OSError, ValueError):
+    sys.exit(0)
+mine = (person.get("layouts") or {}).get("firefly")
+if isinstance(mine, dict) and ("backdrop" in mine or "backdrop_on" in mine):
+    mine.pop("backdrop", None)
+    mine.pop("backdrop_on", None)
+    tmp = path + ".tmp"
+    with open(tmp, "w") as f:
+        json.dump(person, f, indent=2, ensure_ascii=False)
+        f.write("\n")
+    os.replace(tmp, path)
+    print("settings.json: removed the old sky's choices")
+PY
 for mod in "$SRC"/mods/serenity-*; do
   name="$(basename "$mod")"
   # --delete keeps a rebuilt sprite set exact; the two files Herdr writes into each mod are left alone.

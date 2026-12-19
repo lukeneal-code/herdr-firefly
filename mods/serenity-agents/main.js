@@ -4,7 +4,7 @@
 // 只讀快取檔、不跑指令、不連網、不讀對話紀錄與憑證。
 import { View, div, image, svg } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
-import { agents, appHome, panes, readTextFile, run, setAgentOrder, setShared, settings, shared, spaces, terminals, theme, watchFolder, window } from "herdr";
+import { agents, appHome, panes, readTextFile, run, setAgentOrder, settings, shared, spaces, terminals, theme, watchFolder, window } from "herdr";
 import { appLabel, assignJobs, cachePath, castName, frameAt, jobIn, lineSeed, modelText, parseCache, portraitPath, remoteCachePath, shownRoom, skin, speechColor, speechLines, spriteFrames, taskTitle } from "./lib.js";
 
 const HOME = appHome();
@@ -14,23 +14,14 @@ const PIC = 72;
 // Full-body sprites are 36x48 pixels at 4x: 72x96 points, two pixels per point on Retina.
 const SPRITE_W = 72;
 const SPRITE_H = 96;
-// The pixel font the names and subtitles are set in (bundled in mods/serenity-chrome/fonts).
+// The pixel font the subtitles are set in (bundled in mods/serenity-chrome/fonts).
 // At 16px every character is 8px wide, so a subtitle line holds (card width / 8) characters.
 const SPEECH_FONT = "PxPlus IBM VGA 8x16";
 const SPEECH_CELL = 8;
-// The list's padding (6 each side) plus a card's padding and frame (9 each side).
+// The list's padding (6 each side) plus a card's padding (9 each side).
 const CARD_INSET = 30;
 // Subtitle columns until the block has been measured: the layout's 268px sidebar.
 const DEFAULT_COLS = 29;
-const SENTENCE = "firefly.sentence";
-
-// The sentence line in the status bar: set on hover, cleared on leave only if it is still ours.
-function sentence(text) {
-  return (hovered) => {
-    if (hovered) setShared(SENTENCE, text);
-    else if (shared(SENTENCE) === text) setShared(SENTENCE, null);
-  };
-}
 
 // 肖像：有全身動圖就畫 render 算好的那一格；否則配到職業畫肖像圖；沒配到退回程式圖示（單色用 svg、圖片用 image），都沒有就留空。
 function portrait(a, assigned, sprite, t) {
@@ -45,30 +36,10 @@ function portrait(a, assigned, sprite, t) {
     : image(p.icon).w(PIC).h(PIC).flex_none();
 }
 
-// Tag row: a small framed label, then "model · effort" when known.
-function tag(label, model, t) {
-  const color = label.builder ? t.unknown : t.accent;
-  return h_flex()
-    .w_full()
-    .min_w(0)
-    .h(16)
-    .gap(6)
-    .items_center()
-    .child(
-      div()
-        .flex_none()
-        .px(5)
-        .border(1)
-        .border_color(color)
-        .text_size(10)
-        .text_color(color)
-        .child(label.text),
-    )
-    .when(model !== null, (el) => el.child(modelLine(model, t)));
-}
-
-function modelLine(model, t) {
-  return div().flex_1().min_w(0).truncate().text_size(11).text_color(t.dim).child(model);
+// The program and model, plain and dim: "Claude · Opus 5.5".
+function programLine(label, model, t) {
+  const text = [label?.text, model].filter(Boolean).join(" \u00b7 ");
+  return div().w_full().min_w(0).truncate().text_size(11).text_color(t.dim).child(text);
 }
 
 export default class SerenityAgents extends View {
@@ -206,14 +177,14 @@ export default class SerenityAgents extends View {
 
   card(a, sprite, t, live) {
     const cache = this.cache[a.address] ?? this.remote[a.address] ?? null;
-    // blocked 一眼看得出來：框線與狀態文字都用 t.blocked，蓋過 focused 的 t.accent。
-    const frame = a.status === "blocked" ? t.blocked : a.focused ? t.accent : t.border;
+    // Quiet: no frames. A blocked agent has a thin bar of the blocked colour down its left edge,
+    // the focused one a faint wash of the room's accent; the rest sit on the sidebar as it is.
     const statusColor = a.status === "blocked" ? t.blocked : t[a.status] ?? t.dim;
     const job = jobIn(a.tab, this.assigned);
     const who = castName(job);
     const ink = speechColor(job);
-    // Idle is nobody talking: the subtitle goes dim. Otherwise it is in the speaker's own colour.
-    const speech = a.status === "idle" || !ink ? t.dim : ink;
+    // The name is the one thing in the character's colour. The subtitle is muted, and dim when idle.
+    const speech = a.status === "idle" ? t.dim : t.muted;
     const label = appLabel(a.app);
     const model = modelText(cache?.model, cache?.effort);
     const tab = live.tabs.get(a.tab);
@@ -226,19 +197,15 @@ export default class SerenityAgents extends View {
       tabName: tab?.name,
       tabNamed: tab?.named,
     });
-    // Where it is: the space, then the tab (its own name unless that is already the title).
-    const tabText = tab?.named ? (tab.name === task ? null : tab.name) : `tab ${a.tab_name || a.tab_index}`;
-    const where = [a.space_name, tabText].filter(Boolean).join(" · ");
     const lines = speechLines(a.status, live.said.get(a.address), live.cols, job, lineSeed(a));
     return v_flex()
       .id(`serenity-${a.address}`)
       .w_full()
       .flex_none()
-      .p(8)
+      .p(9)
       .gap(6)
-      .bg(`${t.surface}c8`)
-      .border(1)
-      .border_color(frame)
+      .when(a.focused, (el) => el.bg(t.selected))
+      .when(a.status === "blocked", (el) => el.pl(7).border_l(2).border_color(t.blocked))
       .cursor_pointer()
       .hover((s) => s.bg(t.hover))
       .on_click(() => run("agent.focus", { terminal: a.address }))
@@ -249,7 +216,6 @@ export default class SerenityAgents extends View {
         if (panes().some((p) => p.pane === a.pane)) run("pane.close", { pane: a.pane });
         else run("terminal.kill", { terminal: a.address });
       })
-      .on_hover(sentence(`Talk to ${who ?? (a.tab_name || a.address)}`))
       .child(
         h_flex()
           .w_full()
@@ -270,11 +236,11 @@ export default class SerenityAgents extends View {
                   .items_center()
                   // The character's name, in their colour.
                   .child(
-                    div().flex_1().min_w(0).truncate().font_family(SPEECH_FONT).text_size(16).line_height("16px")
-                      .text_color(ink ?? t.foreground).child(who ? who.toUpperCase() : a.tab_name || a.address),
+                    div().flex_1().min_w(0).truncate().font_semibold()
+                      .text_color(ink ?? t.foreground).child(who ?? (a.tab_name || a.address)),
                   )
                   // A dot in the status colour keeps the theme's meaning; the words are the character's.
-                  .child(div().flex_none().size(7).bg(statusColor)),
+                  .child(div().flex_none().size(6).rounded(3).bg(statusColor)),
               )
               // What it is working on: up to two lines.
               .child(
@@ -283,11 +249,7 @@ export default class SerenityAgents extends View {
                   .when(Boolean(task), (el) => el.font_semibold())
                   .child(task ?? "No task yet"),
               )
-              .child(div().w_full().min_w(0).truncate().text_size(11).text_color(t.dim).child(where))
-              // Program tag: gold for Claude, purple for builders (orange means blocked).
-              // Claude: model on the tag row. Builders: model on its own row, so long names fit.
-              .when(Boolean(label), (el) => el.child(tag(label, label.builder ? null : model, t)))
-              .when(Boolean(label?.builder) && model !== null, (el) => el.child(h_flex().w_full().min_w(0).child(modelLine(model, t)))),
+              .when(Boolean(label?.text) || model !== null, (el) => el.child(programLine(label, model, t))),
           ),
       )
       // The subtitle: what the agent says it is doing. Always two lines tall, so cards keep their height.

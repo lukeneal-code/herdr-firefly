@@ -1,20 +1,20 @@
 // 旅人卡片 MOD 的純函式：不碰 herdr / gpui-kit，可以被 node 直接載入測試。
 // 這裡只做資料處理；讀快取、畫畫面都在 main.js。
 
-// The five rooms of Serenity. A space is one of them (roomOf): its colours paint the window (skin,
-// and the theme named here), its picture stands beside the space and its sting plays on arrival.
+// The five rooms of Serenity. A space is one of them (roomOf): its accent marks the bars (skin),
+// its picture stands beside the space and its sting plays on arrival. The whole ship shares one
+// palette (the theme "firefly"); only the accent moves from room to room.
 // The crew is the same nine everywhere; `host` is whose room it is, and who its first tab gets.
 export const ROOMS = ["cargo", "bridge", "engine", "galley", "shuttle"];
 const ROOM = {
-  cargo: { name: "Cargo Bay", theme: "firefly", host: "mal" },
-  bridge: { name: "The Bridge", theme: "firefly-bridge", host: "wash" },
-  engine: { name: "Engine Room", theme: "firefly-engine", host: "kaylee" },
-  galley: { name: "The Galley", theme: "firefly-galley", host: "book" },
-  shuttle: { name: "Inara's Shuttle", theme: "firefly-shuttle", host: "inara" },
+  cargo: { name: "Cargo Bay", host: "mal" },
+  bridge: { name: "The Bridge", host: "wash" },
+  engine: { name: "Engine Room", host: "kaylee" },
+  galley: { name: "The Galley", host: "book" },
+  shuttle: { name: "Inara's Shuttle", host: "inara" },
 };
 const known = (room) => typeof room === "string" && Object.hasOwn(ROOM, room);
 export const roomName = (room) => (known(room) ? ROOM[room].name : null);
-export const roomTheme = (room) => (known(room) ? ROOM[room].theme : null);
 export const placePath = (room) => (known(room) ? `mods/serenity-spaces/art/${room}.png` : null);
 export const stingName = (room) => (known(room) ? `arrive-${room}` : null);
 
@@ -63,15 +63,16 @@ export function cleanPins(value) {
   return out;
 }
 
-// A room's colours laid over the theme's: the bars recolour in the same frame as the space
-// changes, without waiting for the window's theme to follow (and where it can't follow at all).
+// The ship's colours, with the room's accent, laid over the window's theme: the bars keep the
+// layout's look whatever theme the window is on, and take the new accent in the same frame as
+// the space changes.
 // BEGIN ROOM_SKINS (written by tools/themes/build.py)
 const ROOM_SKINS = {
-  cargo: {"background": "#1d1712", "foreground": "#d4c9bf", "muted": "#a69889", "dim": "#7f7162", "accent": "#c09c6e", "accent_foreground": "#1d1712", "solid": "#d4c9bf", "solid_foreground": "#1d1712", "selection": "#453829", "selected": "#c09c6e30", "working": "#69acb9", "blocked": "#c86f66", "done": "#c2a76a", "idle": "#756a5e", "unknown": "#a790ba", "canvas": "#19130e", "chrome": "#221c17", "surface": "#221c17", "popover": "#251f1a", "raised": "#302a24", "hover": "#c09c6e1c", "border": "#a1836638", "input": "#29241e", "ansi0": "#1d1712", "ansi1": "#d48b86", "ansi2": "#86ad8a", "ansi3": "#bba670", "ansi4": "#80a2c2", "ansi5": "#b594b4", "ansi6": "#77acad", "ansi7": "#c4b9af", "ansi8": "#746a5f", "ansi9": "#e7a19b", "ansi10": "#9cc1a0", "ansi11": "#ceb987", "ansi12": "#98b7d5", "ansi13": "#c9aac8", "ansi14": "#91c1c2", "ansi15": "#dfd8cf"},
-  bridge: {"background": "#13191f", "foreground": "#c2cdd6", "muted": "#8d9daa", "dim": "#667683", "accent": "#77a8c8", "accent_foreground": "#13191f", "solid": "#c2cdd6", "solid_foreground": "#13191f", "selection": "#2b3c48", "selected": "#77a8c830", "working": "#68aeae", "blocked": "#c96f66", "done": "#c2a76a", "idle": "#616e78", "unknown": "#a492bc", "canvas": "#0f141a", "chrome": "#171e23", "surface": "#171e23", "popover": "#1b2127", "raised": "#252c32", "hover": "#77a8c81c", "border": "#9c856338", "input": "#1f252b", "ansi0": "#13191f", "ansi1": "#d48b8c", "ansi2": "#8aac86", "ansi3": "#c0a471", "ansi4": "#7da3c0", "ansi5": "#b394b7", "ansi6": "#79adaa", "ansi7": "#b2bdc6", "ansi8": "#626d78", "ansi9": "#e8a0a2", "ansi10": "#a1c19d", "ansi11": "#d2b888", "ansi12": "#95b9d4", "ansi13": "#c7abcb", "ansi14": "#91c1be", "ansi15": "#d1dae2"},
-  engine: {"background": "#211613", "foreground": "#dac8c0", "muted": "#af958b", "dim": "#886e64", "accent": "#d69270", "accent_foreground": "#211613", "solid": "#dac8c0", "solid_foreground": "#211613", "selection": "#48362d", "selected": "#d6927030", "working": "#70ae9a", "blocked": "#c96f66", "done": "#c3a76b", "idle": "#7c6860", "unknown": "#ad8fb6", "canvas": "#1b120e", "chrome": "#251a17", "surface": "#251a17", "popover": "#291e1a", "raised": "#342824", "hover": "#d692701c", "border": "#a7806e38", "input": "#2d221e", "ansi0": "#211613", "ansi1": "#d48c82", "ansi2": "#83ad8d", "ansi3": "#b8a770", "ansi4": "#83a1c3", "ansi5": "#b893b1", "ansi6": "#78acb0", "ansi7": "#cab8b0", "ansi8": "#7b6860", "ansi9": "#e7a298", "ansi10": "#9ac2a3", "ansi11": "#cbbb88", "ansi12": "#9bb7d6", "ansi13": "#ccaac6", "ansi14": "#91c1c4", "ansi15": "#e5d6d0"},
-  galley: {"background": "#1c1810", "foreground": "#d1cbbc", "muted": "#a29a85", "dim": "#7b735e", "accent": "#8bab80", "accent_foreground": "#1c1810", "solid": "#d1cbbc", "solid_foreground": "#1c1810", "selection": "#323d2e", "selected": "#8bab8030", "working": "#6eabc0", "blocked": "#c96f66", "done": "#c2a76a", "idle": "#726c5b", "unknown": "#a990b8", "canvas": "#17130c", "chrome": "#201c14", "surface": "#201c14", "popover": "#242018", "raised": "#2e2b22", "hover": "#8bab801c", "border": "#94886238", "input": "#28241c", "ansi0": "#1c1810", "ansi1": "#d48c84", "ansi2": "#84ad8b", "ansi3": "#baa771", "ansi4": "#82a2c3", "ansi5": "#b793b3", "ansi6": "#78acaf", "ansi7": "#c0bbac", "ansi8": "#726c5d", "ansi9": "#e8a19a", "ansi10": "#9cc2a2", "ansi11": "#ccba87", "ansi12": "#99b7d6", "ansi13": "#cbaac7", "ansi14": "#91c1c3", "ansi15": "#ddd9cd"},
-  shuttle: {"background": "#201617", "foreground": "#dbc7c9", "muted": "#b09498", "dim": "#886d71", "accent": "#d58f97", "accent_foreground": "#201617", "solid": "#dbc7c9", "solid_foreground": "#201617", "selection": "#493537", "selected": "#d58f9730", "working": "#77ae92", "blocked": "#c96f66", "done": "#c2a76b", "idle": "#7d676a", "unknown": "#9b94c0", "canvas": "#1c1113", "chrome": "#251a1c", "surface": "#251a1c", "popover": "#291d1f", "raised": "#34282a", "hover": "#d58f971c", "border": "#99866338", "input": "#2d2224", "ansi0": "#201617", "ansi1": "#d48b88", "ansi2": "#87ad89", "ansi3": "#bda671", "ansi4": "#7fa2c2", "ansi5": "#b594b5", "ansi6": "#78adad", "ansi7": "#cbb7b9", "ansi8": "#7b676a", "ansi9": "#e7a19e", "ansi10": "#9ec19f", "ansi11": "#cfb987", "ansi12": "#97b8d5", "ansi13": "#c9abc9", "ansi14": "#91c1c0", "ansi15": "#e6d5d8"},
+  cargo: {"background": "#1d1712", "foreground": "#d4c9bf", "muted": "#a69889", "dim": "#7f7162", "accent": "#b9a083", "accent_foreground": "#1d1712", "solid": "#d4c9bf", "solid_foreground": "#1d1712", "selection": "#453829", "selected": "#b9a08330", "working": "#95ab9e", "blocked": "#ba786f", "done": "#b8a67e", "idle": "#756a5e", "unknown": "#a299b4", "canvas": "#19130e", "chrome": "#221c17", "surface": "#221c17", "popover": "#251f1a", "raised": "#302a24", "hover": "#b9a0831c", "border": "#a1836638", "input": "#29241e", "ansi0": "#1d1712", "ansi1": "#b6867f", "ansi2": "#849c7f", "ansi3": "#a2926d", "ansi4": "#7d97ae", "ansi5": "#a7899c", "ansi6": "#779c9b", "ansi7": "#c4b9af", "ansi8": "#746a5f", "ansi9": "#c69a94", "ansi10": "#98ae93", "ansi11": "#b3a583", "ansi12": "#92aabf", "ansi13": "#b99dae", "ansi14": "#8daead", "ansi15": "#dfd8cf"},
+  bridge: {"background": "#1d1712", "foreground": "#d4c9bf", "muted": "#a69889", "dim": "#7f7162", "accent": "#92a8b9", "accent_foreground": "#1d1712", "solid": "#d4c9bf", "solid_foreground": "#1d1712", "selection": "#453829", "selected": "#92a8b930", "working": "#95ab9e", "blocked": "#ba786f", "done": "#b8a67e", "idle": "#756a5e", "unknown": "#a299b4", "canvas": "#19130e", "chrome": "#221c17", "surface": "#221c17", "popover": "#251f1a", "raised": "#302a24", "hover": "#92a8b91c", "border": "#a1836638", "input": "#29241e", "ansi0": "#1d1712", "ansi1": "#b6867f", "ansi2": "#849c7f", "ansi3": "#a2926d", "ansi4": "#7d97ae", "ansi5": "#a7899c", "ansi6": "#779c9b", "ansi7": "#c4b9af", "ansi8": "#746a5f", "ansi9": "#c69a94", "ansi10": "#98ae93", "ansi11": "#b3a583", "ansi12": "#92aabf", "ansi13": "#b99dae", "ansi14": "#8daead", "ansi15": "#dfd8cf"},
+  engine: {"background": "#1d1712", "foreground": "#d4c9bf", "muted": "#a69889", "dim": "#7f7162", "accent": "#c09b8b", "accent_foreground": "#1d1712", "solid": "#d4c9bf", "solid_foreground": "#1d1712", "selection": "#453829", "selected": "#c09b8b30", "working": "#95ab9e", "blocked": "#ba786f", "done": "#b8a67e", "idle": "#756a5e", "unknown": "#a299b4", "canvas": "#19130e", "chrome": "#221c17", "surface": "#221c17", "popover": "#251f1a", "raised": "#302a24", "hover": "#c09b8b1c", "border": "#a1836638", "input": "#29241e", "ansi0": "#1d1712", "ansi1": "#b6867f", "ansi2": "#849c7f", "ansi3": "#a2926d", "ansi4": "#7d97ae", "ansi5": "#a7899c", "ansi6": "#779c9b", "ansi7": "#c4b9af", "ansi8": "#746a5f", "ansi9": "#c69a94", "ansi10": "#98ae93", "ansi11": "#b3a583", "ansi12": "#92aabf", "ansi13": "#b99dae", "ansi14": "#8daead", "ansi15": "#dfd8cf"},
+  galley: {"background": "#1d1712", "foreground": "#d4c9bf", "muted": "#a69889", "dim": "#7f7162", "accent": "#9bab8d", "accent_foreground": "#1d1712", "solid": "#d4c9bf", "solid_foreground": "#1d1712", "selection": "#453829", "selected": "#9bab8d30", "working": "#95ab9e", "blocked": "#ba786f", "done": "#b8a67e", "idle": "#756a5e", "unknown": "#a299b4", "canvas": "#19130e", "chrome": "#221c17", "surface": "#221c17", "popover": "#251f1a", "raised": "#302a24", "hover": "#9bab8d1c", "border": "#a1836638", "input": "#29241e", "ansi0": "#1d1712", "ansi1": "#b6867f", "ansi2": "#849c7f", "ansi3": "#a2926d", "ansi4": "#7d97ae", "ansi5": "#a7899c", "ansi6": "#779c9b", "ansi7": "#c4b9af", "ansi8": "#746a5f", "ansi9": "#c69a94", "ansi10": "#98ae93", "ansi11": "#b3a583", "ansi12": "#92aabf", "ansi13": "#b99dae", "ansi14": "#8daead", "ansi15": "#dfd8cf"},
+  shuttle: {"background": "#1d1712", "foreground": "#d4c9bf", "muted": "#a69889", "dim": "#7f7162", "accent": "#bf999e", "accent_foreground": "#1d1712", "solid": "#d4c9bf", "solid_foreground": "#1d1712", "selection": "#453829", "selected": "#bf999e30", "working": "#95ab9e", "blocked": "#ba786f", "done": "#b8a67e", "idle": "#756a5e", "unknown": "#a299b4", "canvas": "#19130e", "chrome": "#221c17", "surface": "#221c17", "popover": "#251f1a", "raised": "#302a24", "hover": "#bf999e1c", "border": "#a1836638", "input": "#29241e", "ansi0": "#1d1712", "ansi1": "#b6867f", "ansi2": "#849c7f", "ansi3": "#a2926d", "ansi4": "#7d97ae", "ansi5": "#a7899c", "ansi6": "#779c9b", "ansi7": "#c4b9af", "ansi8": "#746a5f", "ansi9": "#c69a94", "ansi10": "#98ae93", "ansi11": "#b3a583", "ansi12": "#92aabf", "ansi13": "#b99dae", "ansi14": "#8daead", "ansi15": "#dfd8cf"},
 };
 // END ROOM_SKINS
 export function skin(base, room) {
@@ -88,7 +89,7 @@ export function roomColor(room, key, fallback) {
 // The limits (tools/lines/verify.mjs): blocked and done fit one line of 29, working and idle two.
 // Keep `id: { name, speech` on one line: tools/themes/build.py reads the speech colours from it.
 const CAST = {
-  mal: { name: "Mal", speech: "#c9a06e", lines: {
+  mal: { name: "Mal", speech: "#b9a083", lines: {
     working: ["Still flyin'.", "Keepin' her in the sky.", "Got a job. Doin' the job.", "Aimin' to misbehave.",
       "Might have us a plan.", "Just a little thrillin' heroics."],
     blocked: ["Need a word. Now.", "We got a wrinkle.", "This ain't goin' smooth.", "Your call. Make it quick.",
@@ -98,7 +99,7 @@ const CAST = {
     idle: ["Takin' in the Black.", "No job. Yet.", "Quiet. Don't trust it.", "Mighty fine day, so far.",
       "I'm thinkin'. Don't rush me.", "Just a ship and some sky."],
   } },
-  zoe: { name: "Zoe", speech: "#a8aa7a", lines: {
+  zoe: { name: "Zoe", speech: "#a5a483", lines: {
     working: ["On it, sir.", "Handling it.", "Working. Quietly.", "Covering it, sir.", "Steady. Nearly there.",
       "Doing the job, sir."],
     blocked: ["Sir. Need you here.", "Sir? A problem.", "Need a decision, sir.", "Can't go on without you.",
@@ -108,7 +109,7 @@ const CAST = {
     idle: ["Standing by, sir.", "Watching the door.", "Quiet. I'll take it.", "Cleaning the carbine.",
       "Waiting on orders.", "Still here, sir."],
   } },
-  wash: { name: "Wash", speech: "#7fb0b5", lines: {
+  wash: { name: "Wash", speech: "#89a9aa", lines: {
     working: ["Flying. Leaf on the wind.", "I am a leaf on the wind.", "Steering. Mostly on purpose.",
       "Doing some fancy flying.", "Hang on, this gets clever.", "Yes, yes, this is fine."],
     blocked: ["Uh, little help up here?", "Oh god, oh god. Come look.", "This landing needs you.",
@@ -118,7 +119,7 @@ const CAST = {
     idle: ["Just me and the dinosaurs.", "Rawr. Rawr, says the rex.", "Autopilot's got it. Probably.",
       "Feet up. Stars out.", "Anyone want to hear a joke?", "Wearing the good shirt."],
   } },
-  inara: { name: "Inara", speech: "#d58a94", lines: {
+  inara: { name: "Inara", speech: "#be959a", lines: {
     working: ["One moment. I'm working.", "Attending to it now.", "This wants a light touch.",
       "Patience. It's an art.", "It's going beautifully.", "Let me see it done well."],
     blocked: ["I need you. Do knock.", "A moment of your time?", "This needs your answer.",
@@ -128,7 +129,7 @@ const CAST = {
     idle: ["Pouring tea.", "The shuttle is quiet.", "At rest. Do knock first.", "Lighting the incense.",
       "Between engagements.", "Enjoying the stillness."],
   } },
-  jayne: { name: "Jayne", speech: "#d6905c", lines: {
+  jayne: { name: "Jayne", speech: "#c19780", lines: {
     working: ["Workin'. Quit starin'.", "I'm on it. Back off.", "Doin' it. Ain't thinkin'.", "Me and Vera got this.",
       "Gettin' it done. Loudly.", "Workin'. This better pay."],
     blocked: ["Hey! Need you here.", "I ain't guessin'. Get here.", "Somethin's wrong. Fix it.",
@@ -138,7 +139,7 @@ const CAST = {
     idle: ["Cleanin' Vera.", "Wearin' the cunning hat.", "Bored. Somethin' to shoot?", "Liftin' weights. Go away.",
       "Ain't doin' nothin'. So?", "Thinkin' 'bout my cut."],
   } },
-  kaylee: { name: "Kaylee", speech: "#93b384", lines: {
+  kaylee: { name: "Kaylee", speech: "#94a98a", lines: {
     working: ["She's hummin' along.", "Coaxin' her along, Cap'n.", "Just need a little time.",
       "Fixin' her up real nice.", "She's talkin' to me. Listen.", "Elbow deep. Happy as can be."],
     blocked: ["Cap'n? Need a hand here.", "Cap'n, she ain't happy.", "Oh! Come look at this.",
@@ -148,7 +149,7 @@ const CAST = {
     idle: ["Sittin' with the engine.", "Strawberries! Just sayin'.", "Just listenin' to her turn.",
       "Nothin' broke. Yet.", "Wishin' for a pretty dress.", "Swingin' in my hammock."],
   } },
-  simon: { name: "Simon", speech: "#8ca7ca", lines: {
+  simon: { name: "Simon", speech: "#8da4bd", lines: {
     working: ["Operating. Steady now.", "Proceeding. Carefully.", "One moment. Precision.",
       "I can do this. I trained.", "Working. Please don't hover.", "Hands steady. Nearly done."],
     blocked: ["I need you. Urgently.", "I need a second opinion.", "This is beyond my remit.",
@@ -158,7 +159,7 @@ const CAST = {
     idle: ["Checking on River.", "Tidying the infirmary.", "Resting. In a waistcoat.",
       "Reading. Don't tell Jayne.", "Nothing to treat. Good.", "Being proper. As usual."],
   } },
-  river: { name: "River", speech: "#b29bd0", lines: {
+  river: { name: "River", speech: "#a69bbd", lines: {
     working: ["Shh. I'm listening to it.", "It's all in pieces. Fixing.", "Counting. Don't interrupt.",
       "I can see how it ends.", "The numbers are behaving.", "Two by two. Almost there."],
     blocked: ["You have to come. Now.", "It won't tell me. Ask it.", "Too many voices. Help.",
@@ -168,7 +169,7 @@ const CAST = {
     idle: ["Bare feet. Cold floor.", "Listening to the Black.", "I can hear the stars turn.",
       "Dancing. Nobody's looking.", "Also, I can kill you with my brain.", "The ship's asleep. I'm not."],
   } },
-  book: { name: "Shepherd Book", speech: "#a8a9ad", lines: {
+  book: { name: "Shepherd Book", speech: "#a5a19c", lines: {
     working: ["Tending to it, son.", "Patience. The work goes on.", "Walking the path. Steady.",
       "Reading on. Nearly there.", "A little faith, a little time.", "Good work takes its time."],
     blocked: ["A word, if I may.", "I'd welcome your counsel.", "A crossroads. Your choice.",

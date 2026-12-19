@@ -82,7 +82,7 @@ class Art:
             for x in range(self.w):
                 c = self.px[y][x]
                 if c is not None:
-                    im.putpixel((x, y), P[c] + (255,))
+                    im.putpixel((x, y), sprites.engine.ink(P[c]))
         os.makedirs(os.path.dirname(path), exist_ok=True)
         im.resize((self.w * scale, self.h * scale), Image.NEAREST).save(path)
 
@@ -299,18 +299,6 @@ ICONS = {
         ".fW33WWWfF",
         ".fWWWWWWfF",
         ".aaaaaaaaf",
-    ],
-    "backdrop": [   # the Black: one bright star and a few far ones
-        "....Y.....",
-        "....Y....5",
-        "...YWY....",
-        ".YYWWWYY..",
-        "...YWY....",
-        "....Y.....",
-        "....Y..5..",
-        ".5......5.",
-        "......5...",
-        "..5.......",
     ],
     "inbox": [      # a wave coming in
         "..........",
