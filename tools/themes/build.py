@@ -15,8 +15,9 @@ Quiet on purpose, and check() holds it there from every side:
   - text has to read (on the terminal and on the bars, the nine speech colours included);
   - nothing may glare: backgrounds lifted off black, text at about 11 to 1, no pure white,
     the terminal's colours in one band of 4.5 to 7.5 to 1;
-  - nothing may be neon: no ink above tools/dust.py's DUST in OKLCH chroma (blocked alone may
-    reach DUST_RED, so it still reads as an alarm).
+  - nothing may be neon: no ink above tools/dust.py's DUST in OKLCH chroma. Two exceptions, each
+    with its own ceiling: blocked (DUST_RED, so it still reads as an alarm) and the terminal's
+    ANSI hues (DUST_TERM: rich colour where the work is read, held dark so it doesn't glow).
 """
 import json
 import os
@@ -27,7 +28,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import libsync  # noqa: E402
-from dust import DUST, DUST_RED, oklch  # noqa: E402
+from dust import DUST, DUST_RED, DUST_TERM, oklch  # noqa: E402
 
 THEME = "firefly"
 # `frame` is the colour of borders, drawn at a fifth strength (BORDER); `white` is the terminal's
@@ -39,8 +40,8 @@ BASE = dict(
     foreground="#d4c9bf", muted="#a69889", dim="#7f7162", white="#dfd8cf", frame="#a18366",
     selection="#453829", cursor="#bfab8b",
     working="#95ab9e", blocked="#ba786f", done="#b8a67e", idle="#756a5e", unknown="#a299b4",
-    ansi=["#b6867f", "#849c7f", "#a2926d", "#7d97ae", "#a7899c", "#779c9b", "#c4b9af",
-          "#746a5f", "#c69a94", "#98ae93", "#b3a583", "#92aabf", "#b99dae", "#8daead"])
+    ansi=["#d87266", "#6aa65d", "#b28f2c", "#549ad2", "#c078a8", "#32a6a6", "#c4b9af",
+          "#746a5f", "#e7897d", "#7fb574", "#c2a250", "#6fade1", "#d18eba", "#57b6b6"])
 
 # Each room's accent. The window theme takes the cargo bay's.
 ACCENTS = {
@@ -121,7 +122,7 @@ def check(room, c):
             bad.append(f"{room}: ansi{i + 1} on background is {r:.2f}, wants {BAND[0]} to {BAND[1]}")
         if i == 7 and r < 3:                    # bright black is meant to be dim
             bad.append(f"{room}: ansi8 on background is {r:.2f}, wants 3")
-        bad += neon(f"{room}: ansi{i + 1}", ink)
+        bad += neon(f"{room}: ansi{i + 1}", ink, DUST_TERM)
     if not contrast(c["muted"], c["background"]) <= contrast(c["ansi"][6], c["background"]) <= contrast(c["foreground"], c["background"]):
         bad.append(f"{room}: ansi7 (white) should sit between muted and foreground")
     for ink in ("foreground", "white"):

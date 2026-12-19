@@ -9,6 +9,8 @@ import math
 
 DUST = 0.065          # the ceiling for anything drawn or inked
 DUST_RED = 0.09       # `blocked` only: an alarm has to read as red
+DUST_TERM = 0.13      # the terminal's ANSI hues: rich, where the work is read (kept dark, so not neon)
+                      # (Claude Code on its ANSI theme draws with these)
 
 
 def _lin(v):

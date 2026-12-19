@@ -4,7 +4,7 @@
 
 A layout for [Herdr](https://herdr.dev) set aboard Serenity. Every space is one of five rooms on the ship, each with its own picture and accent, and every tab is one of her crew of nine: an animated pixel-art sprite that speaks in character while its agent works, waits or finishes. The sounds are a fiddle, steel strings and an upright bass in the key of the show's theme.
 
-It is quiet on purpose: one dusty, low-glare palette for the whole ship, no frames, boxes or backdrops, and nothing neon. Every colour, the pixel art included, is held under one saturation ceiling.
+It is quiet on purpose: one dusty, low-glare palette for the whole ship, no frames, boxes or backdrops, and nothing neon. The bars and the pixel art are held under one saturation ceiling; the terminal's colours are richer, but kept dark so they don't glow.
 
 ![Firefly in the Cargo Bay](preview.png)
 
