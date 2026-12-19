@@ -1,6 +1,6 @@
 # Firefly for Herdr
 
-[Firefly](https://play-lh.googleusercontent.com/kvC3r3lvYWajeARrM30fA02zae5eoSITAyh0dMl90O-w6opSkG5S2NHcyj9uLW5xmZW2)
+![Firefly](https://play-lh.googleusercontent.com/kvC3r3lvYWajeARrM30fA02zae5eoSITAyh0dMl90O-w6opSkG5S2NHcyj9uLW5xmZW2)
 
 A layout for [Herdr](https://herdr.dev) set aboard Serenity. Every space is one of five rooms on the ship, each with its own colours, picture and sky, and every tab is one of her crew of nine: an animated pixel-art sprite that speaks in character while its agent works, waits or finishes. The sounds are a fiddle, steel strings and an upright bass in the key of the show's theme.
 
